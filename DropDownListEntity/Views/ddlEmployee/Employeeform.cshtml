@@ -1,0 +1,256 @@
+﻿
+@{
+    ViewBag.Title = "Employeeform";
+}
+
+<h2>Employeeform</h2>
+<table>
+    <tr>
+        <td>Name : </td>
+        <td>
+            <input type="text" id="txtname" />
+        </td>
+    </tr>
+
+    <tr>
+        <td>Countries : </td>
+        <td>
+            <select id="ddlcountries"
+                    onchange="BindStates()">
+                <option value="0">--Select--</option>
+            </select>
+        </td>
+    </tr>
+    <tr>
+        <td>States : </td>
+        <td>
+            <select id="ddlstates"
+                    onchange="BindCities()">
+
+                <option value="0">--Select--</option>
+            </select>
+        </td>
+    </tr>
+    <tr>
+        <td>Cities : </td>
+        <td>
+            <select id="ddlcities">
+                <option value="0">--Select--</option>
+            </select>
+        </td>
+    </tr>
+    <tr>
+        <td></td>
+        <td>
+            <input type="button" id="btninsert" value="Save" onclick="InsertData()" />
+        </td>
+    </tr>
+    </table>
+    <table
+    id="tbl" style="background-color:aqua; color:black ">
+        <tr style="background-color: blue">
+            <td> Employee Id </td>
+            <td> Employee Name </td>
+            <td> Employee Country </td>
+            <td> Employee State </td>
+            <td> Employee City</td>
+            <td></td>
+            <td></td>
+        </tr>
+     </table>
+
+
+        <script src="~/Scripts/jquery-3.7.0.min.js"></script>
+        <script type="text/javascript">
+
+            var IDD = 0;
+
+            $(document).ready(function () {
+                Display();
+                BindCountry();
+
+            });
+
+
+            function Display() {
+                $.ajax({
+
+                    url: '/ddlEmployee/getdata',
+                    type: 'post',
+                    data: {},
+                    success: function (data) {
+                        $("#tbl").find("tr:gt(0)").remove();
+                        for (var i = 0; i < data.length; i++) {
+                            $("#tbl").append('<tr> <td>' + data[i].empid + '</td>  <td>' + data[i].ename + '</td> <td>' + data[i].countryname + '</td> <td>' + data[i].statename + '</td> <td>' + data[i].cityname + '</td> <td> <input type="button" value="Delete"  onclick="DeleteData(' + data[i].empid + ')" /> </td> <td> <input type="button" value="Edit"  onclick="EditData (' + data[i].empid + ')" /> </td>   </tr>');
+                        }
+
+                    },
+                    error: function () {
+                        alert('Data Not Found!!')
+                    }
+                });
+            }
+
+
+            function InsertData() {
+                if ($("#btninsert").val() == "Save") {
+                    $.ajax({
+
+                        url: '/ddlEmployee/SaveData',
+                        type: 'post',
+                        //contentType: 'application/json; charset=utf-8',
+                        //dataType: 'json',(no need)
+                        data: { ename: $("#txtname").val(), ecountry: $("#ddlcountries").val(), estate: $("#ddlstates").val(), ecity: $("#ddlcities").val() },
+                        success: function () {
+                            alert('Data has been submitted successfully')
+                            Display();
+                            ClearData()
+                        },
+                        error: function () {
+                            alert('Data has not been submitted successfully')
+                        }
+                    });
+                }
+                else if ($("#btninsert").val() == "Update") {
+                    $.ajax({
+
+                        url: '/ddlEmployee/updateData',
+                        type: 'post',
+                        //contentType: 'application/json; charset=utf-8',
+                        //dataType: 'json',(no need)
+                        data: { empid: IDD, ename: $("#txtname").val(), ecountry: $("#ddlcountries").val(), estate: $("#ddlstates").val(), ecity: $("#ddlcities").val() },
+                        success: function () {
+                            alert('Data has been edited successfully')
+                            Display();
+                            ClearData()
+
+                        },
+                        error: function () {
+                            alert('Data has not been edited successfully')
+                        }
+                    });
+                }
+
+
+
+            }
+            function DeleteData(empid) {
+                $.ajax({
+
+                    url: '/ddlEmployee/deleteData',
+                    type: 'post',
+                    data: { empid: empid },
+                    success: function () {
+                        alert('Data has been Deleted !!')
+                        Display();
+                    },
+                    error: function () {
+                        alert('Data has not been Deleted !!')
+                    }
+                });
+            }
+
+            function ClearData() {
+                $("#txtname").val("");
+                $("#ddlcountries").val("0");
+                $("#ddlstates").val("0");
+                $("#ddlcities").val("0");
+                $("#btninsert").val("Save");
+
+
+
+            }
+
+
+
+            function BindCountry() {
+                $.ajax({
+
+                    url: '/ddlEmployee/GetCountriesData',
+                    type: 'post',
+                    data: {},
+                    success: function (data) {
+
+                        for (var i = 0; i < data.length; i++) {
+                            $("#ddlcountries").append($('<option></option>').html(data[i].countryname).val(data[i].countryyid));
+                        }
+
+                    },
+                    error: function () {
+                        alert('Countries data Not Found!!')
+                    }
+                });
+            }
+
+            function BindStates() {
+                $.ajax({
+
+                    url: '/ddlEmployee/GetStatesData',
+                    type: 'post',
+                    data: { Cid: $("#ddlcountries").val() },
+                    async: false,
+                    success: function (data) {
+                        $("#ddlstates").empty();
+                        $("#ddlstates").append($('<option></option>').html("--Select--").val(0));
+                        for (var i = 0; i < data.length; i++) {
+                            $("#ddlstates").append($('<option></option>').html(data[i].statename).val(data[i].stateid));
+                        }
+
+                    },
+                    error: function () {
+                        alert('States data Not Found!!')
+                    }
+                });
+            }
+            function BindCities() {
+                $.ajax({
+
+                    url: '/ddlEmployee/GetCitiesData',
+                    type: 'post',
+                    data: { Sid: $("#ddlstates").val() },
+                    async: false,
+                    success: function (data) {
+                        $("#ddlcities").empty();
+                        $("#ddlcities").append($('<option></option>').html("--Select--").val(0));
+
+                        for (var i = 0; i < data.length; i++) {
+                            $("#ddlcities").append($('<option></option>').html(data[i].cityname).val(data[i].cityid));
+                        }
+
+                    },
+                    error: function () {
+                        alert('Countries data Not Found!!')
+                    }
+                });
+            }
+
+            function EditData(empid) {
+                $.ajax({
+
+                    url: '/ddlEmployee/editData',
+                    type: 'post',
+                    data: { empid: empid },
+                    async: false,
+                    success: function (data) {
+                        $("#txtname").val(data[0].ename);
+                        $("#ddlcountries").val(data[0].ecountry);
+                        BindStates();
+                        $("#ddlstates").val(data[0].estate);
+                        BindCities();
+                        $("#ddlcities").val(data[0].ecity);
+                        $("#btninsert").val("Update");
+                        IDD = empid;
+
+
+                    },
+                    error: function () {
+                        alert('Data has not been Edited !!')
+                    }
+                });
+            }
+
+
+
+        </script>
+
+
